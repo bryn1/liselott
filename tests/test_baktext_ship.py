@@ -13,6 +13,7 @@ contract is THIS file's concern; the offline legs stayed with the runner).
 """
 import ast
 import base64
+import hashlib
 import json
 import re
 import sqlite3
@@ -64,19 +65,31 @@ def _pack_file(tmp_path, rows):
 
 
 def _dry_payload(tmp_path, pack, db_path):
-    """--dry, the b64 extracted EXACTLY as the §5 command decodes it."""
+    """--dry, the payload reassembled EXACTLY as the W4FIX-2 chunked plan
+    stages it: the plan's stage-call b64 chunks in order, verified against
+    the machine `sha256` line --dry must print (MC 13535 — one 585 KB word
+    died E2BIG on the wire, so the plan, not one line, is the contract)."""
     proc = subprocess.run(
         ["bash", str(REPO / "scripts" / "baktext_ship.sh"), "--lane",
          "adlibris", "--pack", str(pack), "--db", str(db_path), "--dry"],
         capture_output=True, text=True, cwd=str(REPO))
     assert proc.returncode == 0, proc.stderr
-    cmd = proc.stdout.strip()
-    assert cmd.startswith("ssh root@192.168.5.22 \"qm guest exec 106")
-    assert "printf %s " in cmd and "| base64 -d > /tmp/baktext_apply.py" in cmd
-    assert "sudo -u appsvc env -i HOME=/var/lib/vm106-app-liselott" in cmd
-    assert "rm -f /tmp/baktext_apply.py" in cmd
-    b64 = re.search(r"printf %s (\S+) \| base64 -d", cmd).group(1)
-    return base64.b64decode(b64).decode("utf-8")
+    out = proc.stdout
+    assert "ssh root@192.168.5.22 \"qm guest exec 106 --timeout 600" in out
+    assert "sudo -u appsvc env -i HOME=/var/lib/vm106-app-liselott" in out
+    assert "rm -f /tmp/baktext_apply.py" in out
+    calls = [ln for ln in out.splitlines() if ln.startswith("call ")]
+    assert calls, out
+    b64 = "".join(m.group(1) for ln in calls[:-1]
+                  for m in [re.search(
+                      r"printf %s (\S+) >>? /tmp/baktext_pack\.b64", ln)] if m)
+    payload = base64.b64decode(b64)
+    sha = [ln.split()[1] for ln in out.splitlines()
+           if ln.startswith("sha256 ")]
+    assert len(sha) == 1, out
+    assert hashlib.sha256(payload).hexdigest() == sha[0]
+    assert "base64 -d /tmp/baktext_pack.b64" in calls[-1]   # ONE final apply
+    return payload.decode("utf-8")
 
 
 def _guest_shape(tmp_path, payload):

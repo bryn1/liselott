@@ -2026,3 +2026,42 @@ postdating a line make that line STALE — de-stale before quoting it.
   six sealed pins + PIN_BOK_2_TEXT + app.css are DIFF-ZERO here (tracked
   diff: scripts/baktext_ship.sh, the new test file, LEDGER.md).
   NOTHING pushed.
+- **MC 13535 (M13 W4FIX2) BAKTEXTEN ship — the REAL transport is CHUNKED,
+  ONE apply kept.** The re-based real ship died again, this time on the
+  WIRE: the 585 KB b64 rode as ONE `/bin/sh -c` word and execve allows
+  MAX_ARG_STRLEN = 128 KB per argv word → "Argument list too long"; guest
+  verified untouched (withtext 0, zero /tmp/baktext* files — orchestrator-
+  measured). W4FIX's argv-array fix was correct but incomplete: a real argv
+  still cannot carry a >128 KB word. FIX: the inbound transport stages the
+  b64 in `<=96 KB` chunks — per chunk ONE qga call appends to
+  `/tmp/baktext_pack.b64` (`>` first, `>>` rest) — and the FINAL call
+  VERIFIES the decoded bytes against a sha256 computed HOST-SIDE pre-send
+  and carried as its own literal in that word; a mismatch aborts BEFORE
+  execute and rm's the half stage (never a partial payload near the venv),
+  then decodes and runs the UNCHANGED §5 exec shape + cleanup. Semantics
+  UNCHANGED: still ONE apply in ONE transaction; only how bytes cross.
+  --dry now prints the whole chunk plan (human §5-per-call form + a machine
+  `sha256 <hex>` line). tests/test_baktext_ship_exec.py EXTENDED (5→9 legs,
+  the PATH-shim ssh fixture records EVERY call and, with SSH_STAGE_DIR,
+  SIMULATES the guest by rewriting the fixed /tmp paths and executing the
+  shipped verify/apply/cleanup through sh — the wire code IS the code under
+  test): 1 KB payload = 2 calls (stage+exec); every call is the qm command
+  with ONE pre-quoted word; dry==real by the reassembled chunks decoding to
+  --dry's printed sha256; the final word carries the §5 exec shape, the
+  literal `rc=$?`/`exit $rc`, and the expected sha as its own literal; the
+  eval plant (MC 13534's class) still REDS it host-side ("rc: unbound
+  variable"); NEW E2BIG plant — chunking off, 200 KB payload, one word →
+  "Argument list too long", ssh NEVER called (tonight's receipt, reproduced);
+  200 KB payload → >=4 calls with EVERY single argv word <=100 KB (the DoD
+  assert); the corruption plant — shim flips ONE byte of staged chunk 2 →
+  the shipped verify aborts BEFORE exec, rc!=0, receipt says sha-mismatch,
+  apply.py never written, half stage rm'd; the clean simulated run verifies,
+  execs EXACTLY once, leaves no stage files. The verify-NEUTERED plant (sed
+  VERIFY := ":") of the corruption leg goes RED — exec proceeds, leg fails
+  (.tmp/W4-red-transport.txt, VERIFY_EXIT=1); the gate proved it can fail.
+  test_baktext_ship.py's `_dry_payload` reads the new plan (reassembled
+  chunks + sha256 line, ONE final apply asserted). Suite 884 passed + 1
+  skipped (base 880+1, +4 legs, none lost; .tmp/W4FIX2-green-full.txt — run
+  under .venv, which holds uvicorn; the 4 server legs need it). The six
+  sealed pins + PIN_BOK_2_TEXT + app.css are DIFF-ZERO here (tracked diff:
+  scripts/baktext_ship.sh, the two test files, LEDGER.md). NOTHING pushed.
