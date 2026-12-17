@@ -65,12 +65,18 @@ def load_books(conn, ids=None, public_only=False):
     add no second one. The date_read ("Läst") stays public by design: it
     rides the rated-book card the ruling made public.
 
+    MC 13491 (M13 W1) adds `baktext` to BOTH postures — owner ruling
+    2026-12-16 selected "Everyone — public pages too" for the back-cover
+    text, so it rides the public projection while `notes` keeps its
+    NULL-stripping (the same ONE gate, one field narrower). `baktext_checked`
+    is fleet-internal and never loaded here (§2).
+
     The two vocabularies arrive in two queries total (not one per card: a
     700-card page would otherwise be 1 400 queries)."""
     notes_sql = "NULL" if public_only else "notes"
     sql = ("SELECT id, title, year, read_year, date_read, rating, format,"
-           f" status, isbn13, isbn10, cover_path, {notes_sql} AS notes"
-           " FROM book")
+           f" status, isbn13, isbn10, cover_path, {notes_sql} AS notes,"
+           " baktext FROM book")
     clauses = []
     params = ()
     if ids is not None:
@@ -87,6 +93,7 @@ def load_books(conn, ids=None, public_only=False):
         "date_read": row[4], "rating": row[5], "format": row[6],
         "status": row[7], "isbn13": row[8], "isbn10": row[9],
         "has_cover": row[10] is not None, "notes": row[11],
+        "baktext": row[12],
         "authors": [], "genres": [],
     } for row in conn.execute(sql, params)}
 

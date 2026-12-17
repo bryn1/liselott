@@ -14,6 +14,19 @@ CREATE TABLE IF NOT EXISTS book (
   book_key TEXT NOT NULL UNIQUE,   -- §5.3: sha256 key, the ONLY bundle-upsert match key
   tried_providers TEXT,            -- csv of provider names attempted, e.g. 'libris,ol,gb'
   enrich_fail INTEGER NOT NULL DEFAULT 0,
+  -- MC 13491 (M13 W1): the six baktext columns — the Swedish back-cover
+  -- blurb harvested by isbn (owner ruling 2026-12-16, quoted on the baktext
+  -- pin in tests/test_baktext.py). Plain additive and nullable: the writer
+  -- enforces the lane vocabulary, no CHECK here. migrate.COLUMN_ADDITIONS
+  -- carries the baktext columns onto pre-existing DBs BEFORE any CHECK
+  -- rebuild (the ORDER law, PLAN-M13 REV 3 §2 Trap 2). Trap 1 stands: this
+  -- baktext block carries no semicolon after a closing paren.
+  baktext TEXT,                    -- the verbatim Swedish blurb — never AI-written (ruling 3)
+  baktext_source TEXT,             -- lane token adlibris|libris|bokus-vm120 (vocabulary in the writer)
+  baktext_isbn TEXT,               -- the exact isbn13 the text was proven against (identity evidence)
+  baktext_url TEXT,                -- provenance: stored, never rendered (R6)
+  baktext_ts TEXT,                 -- auth.utcnow_iso shape; a machine fill never touches updated (R7)
+  baktext_checked TEXT,            -- csv of <lane>:<verdict> tokens — fleet-internal, not loaded by books.load_books
   created TEXT NOT NULL, updated TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS author (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
 CREATE TABLE IF NOT EXISTS book_author (book_id INTEGER NOT NULL, author_id INTEGER NOT NULL, PRIMARY KEY (book_id, author_id));

@@ -269,3 +269,90 @@ def test_index_restore_survives_a_second_apply(tmp_path):
     for idx in ("idx_book_title", "idx_book_date", "idx_book_year"):
         assert idx in names, f"{idx} not restored by the unconditional re-run"
     conn.close()
+
+
+# ── MC 13491 (M13 W1) — the baktext columns land on pre-existing DBs ────────
+BAKTEXT_COLS = ("baktext", "baktext_source", "baktext_isbn", "baktext_url",
+                "baktext_ts", "baktext_checked")
+
+
+def _cols(conn):
+    return [r[1] for r in conn.execute("PRAGMA table_info(book)")]
+
+
+def test_the_baktext_columns_land_on_a_pre_existing_db(tmp_path):
+    """The oldest live shape (old_seeded_db: pre-7eee210, born without the
+    baktext columns): after init_db all six carry through the SAME entry
+    point — plain, nullable, and writable beside the two rebuilt CHECKs."""
+    conn = old_seeded_db(tmp_path / "liselott.db")
+    assert not [c for c in _cols(conn) if c in BAKTEXT_COLS]   # the pre-state
+    init_db(conn)
+    cols = _cols(conn)
+    for name in BAKTEXT_COLS:
+        assert cols.count(name) == 1, name           # landed exactly once
+    conn.execute("UPDATE book SET baktext = 'x', baktext_source = 'adlibris',"
+                 " baktext_checked = 'adlibris:ok' WHERE id = 1")
+    conn.commit()                                    # no CHECK, writes clean
+    conn.close()
+
+
+def test_the_additive_pass_is_idempotent(tmp_path):
+    """The PRAGMA-table_info guard: a second and third apply (every request
+    after the first, db.init_db) rewrites nothing — same columns, same
+    order, no duplicate ALTER."""
+    conn = old_seeded_db(tmp_path / "liselott.db")
+    init_db(conn)
+    after = _cols(conn)
+    init_db(conn)
+    init_db(conn)
+    assert _cols(conn) == after
+    assert sum(c in BAKTEXT_COLS for c in after) == 6
+    conn.close()
+
+
+def baktext_status_old_db(path):
+    """The ORDER-law shape (Trap 2): a DB that lacks the baktext columns AND
+    still needs the STATUS rebuild — the one combination where a CHECK
+    rebuild COPIES TODAY's column list (migrate._rebuild names every current
+    column) over rows that do not have them yet. Built from schema.sql like
+    status_old_db, then narrowed the same way and with every baktext line
+    dropped (the _create_current lesson: no hand-copied DDL)."""
+    ddl = re.search(r"CREATE TABLE IF NOT EXISTS book \(.*?\);",
+                    db.SCHEMA_PATH.read_text(encoding="utf-8"),
+                    re.DOTALL).group(0)
+    ddl = ddl.replace("IN ('read','wishlist','reading','aborted')",
+                      "IN ('read','wishlist')")
+    ddl = "\n".join(ln for ln in ddl.splitlines() if "baktext" not in ln)
+    assert "'aborted'" not in ddl and "baktext" not in ddl   # both guards
+    conn = sqlite3.connect(path)
+    conn.execute(ddl)
+    conn.execute("INSERT INTO book (id, title, format, read_year, book_key,"
+                 " status, created, updated) VALUES"
+                 " (1, 'Nattfjärden', 'bok', 2025, 'key-nattfjarden',"
+                 " 'read', 't', 't')")
+    conn.execute("INSERT INTO book (id, title, format, read_year, book_key,"
+                 " status, created, updated) VALUES"
+                 " (2, 'En skatt av silver', 'bok', 0, 'key-silver',"
+                 " 'wishlist', 't', 't')")
+    conn.commit()
+    conn.executescript(db.SCHEMA_PATH.read_text(encoding="utf-8"))
+    return conn
+
+
+def test_add_columns_run_before_a_check_rebuild(tmp_path):
+    """THE ORDER LAW (§2 Trap 2, plant P8): COLUMN_ADDITIONS runs FIRST
+    inside apply() — RED with the loops swapped, on exactly this DB, because
+    _rebuild's INSERT ... SELECT names baktext before the ALTER added it
+    ("no such column: baktext", aborting the migration of an old live DB —
+    the shape vm106 presented before W3). Green here means: the columns
+    landed, the status widening rode the SAME apply, ids and rows survived."""
+    conn = baktext_status_old_db(tmp_path / "liselott.db")
+    init_db(conn)                                    # RED swapped: OperationalError
+    cols = _cols(conn)
+    for name in BAKTEXT_COLS:
+        assert name in cols, name
+    assert "'reading'" in conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name='book'"
+    ).fetchone()[0]                                  # the widening rode along
+    assert conn.execute("SELECT id FROM book ORDER BY id").fetchall() == [(1,), (2,)]
+    conn.close()

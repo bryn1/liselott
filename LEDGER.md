@@ -1885,3 +1885,49 @@ postdating a line make that line STALE — de-stale before quoting it.
   dated 12551 line stands as the history it is). Suite 828 passed + 1
   skipped (base 821+1, +7 legs, the split moves none; .tmp-ld/green-full.txt).
   NOTHING pushed.
+
+- **MC 13491 (M13 W1) BAKTEXTEN — six columns, the calm render, the ONE
+  anon pin re-measured BY OWNER ORDER (PLAN-M13 REV 3 §2; owner ruling
+  2026-12-16, verbatim: "when clicking on a book i want what is written on
+  the back of its cover to be there. all in swedish copied from the actual
+  cover of the book." — the text is the Swedish blurb harvested by isbn;
+  ruling 3: where no real Swedish blurb exists the page renders NOTHING,
+  AI-written text NEVER; ruling 2: "Everyone — public pages too", quoted at
+  the new pin in tests/test_baktext.py).** `app/schema.sql`'s book table
+  gains SIX plain additive nullable columns — baktext, baktext_source,
+  baktext_isbn, baktext_url, baktext_ts and the fleet-internal
+  baktext_checked (the L1 marker CSV, NOT loaded by books.load_books) — no
+  CHECK (the lane vocabulary is enforced in the writer), Trap 1 honored (no
+  semicolon-after-paren in the block). `migrate.COLUMN_ADDITIONS` is the
+  new additive pass and it runs FIRST inside apply(), before the
+  CHECK_WIDENINGS loop — THE ORDER LAW (Trap 2): _rebuild copies TODAY's
+  full column list, so with the loops swapped a pre-baktext DB that still
+  needs a widening dies "no such column: baktext"; plant P8 proved the leg
+  can go RED (test_add_columns_run_before_a_check_rebuild). Idempotent by
+  PRAGMA table_info, db.init_db stays the ONE schema entry.
+  `books.load_books` carries baktext in BOTH postures (ruling 2) while the
+  F-1 notes-stripping stands EXACTLY (the public projection NULLs nothing
+  but notes); `redigera.spara_redigera` nulls all six columns in the SAME
+  UPDATE when the posted isbn13 differs from the stored one — a new isbn
+  is a new identity, the lanes may re-attack — and a title-only edit keeps
+  the text (F-6 read). `bok.html` renders the calm
+  `<section class="baktext">` between the facts and her note, guarded by
+  truthiness AND |trim (F-7) with whitespace-control on both tags and the
+  comment (the MC 12606 law): a text-free page stays byte-identical — the
+  six UNMOVED pins (PIN_ANON_BOK_1/2, PIN_LANDING, PIN_LANDING_ROW_FREE,
+  PIN_SHELF, PIN_OWNER) are that proof and re-ran green at this commit.
+  `app.css` gained EXACTLY the 74-byte LIT74 literal and nothing else —
+  removal-proof: deleting it returns 2ce5a43's 12 270 B sha256
+  e7fd5758…d36e06 byte for byte (shipped 12 344 B, test_the_css_gains_only_
+  the_two_baktext_rules). PIN_BOK_2_TEXT MEASURED IN THIS COMMIT on the
+  with-text anon /bok/2; the BAKTEXT_ROW strip of the ONE section returns
+  PIN_ANON_BOK_2 (len AND sha) — the page gained exactly one element and
+  the old pin lives on as proof (the PIN_LANDING_ROW_FREE idiom). TESTS:
+  tests/test_baktext.py NEW (the eleven §2 legs) plus three §8 legs in
+  tests/test_schema_migrate.py; RED-FIRST plants P1, P2, P3, P8, P11 each
+  went RED on their named leg and restored byte-verified
+  (.audits/202612161330-baktext-m13/.tmp/W1-red-p*.txt; P11's writer-half
+  rides with the W2 runner). README untouched here — the retired-claim
+  sweep names the two real strings and lands in W8 (§7 N-10). Suite
+  842 passed + 1 skipped (base 828+1, +14 legs; .tmp/W1-green-full.txt).
+  NOTHING pushed.

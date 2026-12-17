@@ -302,3 +302,5 @@ a, button, input, .omslag {
    §9 token set is unchanged by the removal (closed set, nothing invented). */
 
 /* deploy-marker cycle-5: owner standing order 2026-11-13 'Keep the window open' — restart keeps the first-login window continuously open until the password is set. */
+.baktext { margin-top: var(--s4); }
+.baktext p { white-space: pre-line; }

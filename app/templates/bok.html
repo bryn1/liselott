@@ -94,6 +94,18 @@
     <dt>ISBN</dt><dd class="muted">{{ bok.isbn13 }}</dd>
     {% endif %}
   </dl>
+  {#- MC 13491 (M13 W1): the book's own words between the facts and her
+      note — calm, only-when-present (ruling 3: where no real Swedish blurb
+      exists, render NOTHING), public by ruling 2 (owner: "Everyone —
+      public pages too"). Whitespace-control on BOTH tags is the MC 12606
+      law (a text-free page stays byte-identical to the pinned anon bytes)
+      and the trim filter is F-7 (blanks paint no empty section); the same
+      law trims this comment itself. Provenance columns are stored, never
+      rendered (R6). Flush-left: the strip proof
+      (tests/test_baktext.py BAKTEXT_ROW) names the element byte for byte. -#}
+{%- if bok.baktext and bok.baktext|trim %}
+<section class="baktext"><h2>Baktext</h2><p>{{ bok.baktext }}</p></section>
+{%- endif %}
   {% if bok.notes %}
   <p class="anteckningar">{{ bok.notes }}</p>
   {% endif %}

@@ -35,6 +35,16 @@ COVER_SOURCE_CHECK = {"book": "'manual-url'", "candidate": "'manual-url'"}
 # THE LITERAL to its own last-listed value, exactly as this row does.
 STATUS_CHECK_WIDENING = {"book": "'aborted'"}
 CHECK_WIDENINGS = (COVER_SOURCE_CHECK, STATUS_CHECK_WIDENING)
+# MC 13491 (M13 W1): plain additive columns a live DB may predate — the six
+# baktext columns (PLAN-M13 REV 3 §2), one entry per table, the new columns
+# as "name TYPE" tuples. THE ORDER LAW (Trap 2): apply() runs this pass
+# BEFORE the CHECK_WIDENINGS loop, because _rebuild creates the tmp table
+# from TODAY's schema.sql and copies its full column list — on a pre-baktext
+# DB that still needs a widening that SELECT dies "no such column: baktext".
+# Idempotent by PRAGMA table_info, so a migrated DB is never rewritten.
+COLUMN_ADDITIONS = (("book", ("baktext TEXT", "baktext_source TEXT",
+                              "baktext_isbn TEXT", "baktext_url TEXT",
+                              "baktext_ts TEXT", "baktext_checked TEXT")),)
 
 
 def table_sql(conn, table):
@@ -87,6 +97,16 @@ def apply(conn):
     conn.execute("PRAGMA foreign_keys=OFF")   # rebuild window only
     migrated = []
     try:
+        for table, columns in COLUMN_ADDITIONS:
+            # ORDER law (Trap 2, see COLUMN_ADDITIONS): additive first —
+            # a later _rebuild copies the CURRENT column list and would die
+            # naming a column this pass has not added yet.
+            if table_sql(conn, table) is None:
+                continue                        # fresh DB: schema.sql creates all
+            have = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+            for column in columns:
+                if column.split(" ")[0] not in have:
+                    conn.execute(f"ALTER TABLE {table} ADD COLUMN {column}")
         for widening in CHECK_WIDENINGS:
             for table, required in widening.items():
                 sql = table_sql(conn, table)

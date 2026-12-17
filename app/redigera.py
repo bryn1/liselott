@@ -118,14 +118,25 @@ def init_redigera(app):
                    else books.load_books(conn, ids=[id])[0]["authors"])
         try:
             canonical = seed.set_authors(conn, id, authors)
-            conn.execute(
-                "UPDATE book SET title = ?, year = ?, format = ?,"
-                " date_read = ?, isbn13 = ?, isbn10 = ?, notes = ?,"
-                " book_key = ?, updated = ? WHERE id = ?",
-                (values["title"], values["year"], values["format"],
-                 values["date_read"], values["isbn13"], values["isbn10"],
-                 values["notes"], seed.book_key(values["title"], canonical),
-                 auth.utcnow_iso(), id))
+            # MC 13491 (M13 W1): a new isbn is a new identity — when the
+            # posted isbn13 differs from the stored one, this SAME UPDATE
+            # nulls all six baktext columns (the lanes may re-attack the new
+            # identity, PLAN-M13 REV 3 §2). A title-only edit keeps the text.
+            # This is the OWNER's save, which has always recomputed book_key
+            # and touched updated (F-6); M13's own writes never do (R7).
+            sql = ("UPDATE book SET title = ?, year = ?, format = ?,"
+                   " date_read = ?, isbn13 = ?, isbn10 = ?, notes = ?,"
+                   " book_key = ?, updated = ?")
+            params = [values["title"], values["year"], values["format"],
+                      values["date_read"], values["isbn13"], values["isbn10"],
+                      values["notes"],
+                      seed.book_key(values["title"], canonical),
+                      auth.utcnow_iso()]
+            if values["isbn13"] != existing["isbn13"]:
+                sql += (" , baktext = NULL, baktext_source = NULL,"
+                        " baktext_isbn = NULL, baktext_url = NULL,"
+                        " baktext_ts = NULL, baktext_checked = NULL")
+            conn.execute(sql + " WHERE id = ?", params + [id])
             conn.commit()
         except Exception as e:
             conn.rollback()
