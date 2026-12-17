@@ -138,7 +138,9 @@ def extract_libris(row, fetch, seen):
     isbn = row["isbn13"]
     if isbn not in seen:
         url = (f"{XSEARCH_ENDPOINT}?" + urllib.parse.urlencode(
-            {"format": "json", "identifier": f"isbn:{isbn}"}))   # L2
+            {"format": "json", "query": isbn}))   # L2, AMEND-1 (the
+        # enrich_libris.py:95 idiom: format=json + query=<isbn13> — the
+        # plan-mistranscribed identifier=isbn: answers a NON-JSON body.
         resp = fetch(url)
         kind = classify(resp)
         if kind != "ok":

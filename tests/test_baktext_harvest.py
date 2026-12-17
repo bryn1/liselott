@@ -345,6 +345,17 @@ def test_libris_two_exact_hits_refuse_ambiguous(tmp_path):
     assert packed[0]["verdict"] == "ambiguous" and len(spy.calls) == 1
 
 
+def test_libris_requests_the_query_shape_not_the_identifier_shape(tmp_path):
+    # AMEND-1 (13536): the ONE repo idiom, enrich_libris.py:95 — query=<isbn13>.
+    xs = _xs_bytes([_hit("f1akebf3nwnj9051", ISBN, "book")])
+    lead = _fx("libris_record_baktext_residues.json")["variants"]["lead"]
+    routes = {XS: _resp(200, xs), **_rec("f1akebf3nwnj9051", lead)}
+    _, spy, packed = _wave(tmp_path, [ROW2], routes, lane="libris")
+    assert spy.calls[0] == f"{XS}?format=json&query={ISBN}"  # query= present
+    assert "identifier=" not in spy.calls[0]                 # identifier= gone
+    assert packed[0]["verdict"] == "ok"          # replay: exact hit selected
+
+
 def test_a_shared_isbn_twin_row_still_passes_its_own_format_gate(tmp_path):
     twins = [(6, ISBN, "Nattfjärden", "bok", None, None),
              (7, ISBN, "Nattfjärden", "ljudbok", None, None)]
