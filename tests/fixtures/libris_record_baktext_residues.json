@@ -1,0 +1,18 @@
+{"note": "MC 13529 (M13 W2) — sealed LIBRIS record stand-ins for the L8 residue law (PLAN-M13 §3 L8, §1 W5). The NAMED raw captures librisrec__vm350__08/02/06 carry diary titles and isbns (real-titles/real-isbns lists, exposure gate P0-1) and the L8 law itself bans publisher copy from git history (§3 L13) — so these are SYNTHETIC house records (the libris_record_45000001.json idiom, Nattfjärden shelf identity) carrying the SAME residue shapes the captures exercise: (lead) glued review-quote + BTJ citation + [WeDoBooks] on a LIST label (capture 08 shape), (trail) trailing Helhetsbetyg signature + [WeDoBooks] on a string label (capture 02 shape), (tag) bare [Bokinfo] tag (capture 06 shape). The captures' measured numbers (08: 873->705 chars, sha def94f1f...; 02: 1043->990, sha 2810086a...; 06: 1104->1095, sha 7bfcd6b6..., .tmp-plan3/btj-recheck.txt VERIFY_EXIT=0) are the W5 LIVE DoD row (plan §1 W5 names them there); W2 pins these fixtures' own measured counts + cleaned-bytes shas.",
+ "variants": {
+  "lead": {"mainEntity": {"@type": "PhysicalResource",
+    "hasTitle": [{"@type": "Title", "title": "Nattfjärden : roman"}],
+    "identifiedBy": [{"@type": "ISBN", "value": "9789173710015", "qualifier": ["inbunden"]}],
+    "summary": [{"@type": "Summary", "label": ["\"Svedjande vackert.\"BTJ-häftet nr 2, 2024 Syskonen ärvde stugan vid sjön och inget av bråket som följde med. Den första vintern ensam bland isarna lärde henne att tystnaden vägde mindre än orden hon aldrig fick säga, och att arvet inte var huset utan minnenas vikt. [WeDoBooks]"]}]},
+   "@id": "http://libris.kb.se/bib/f1akebf3nwnj9051"},
+  "trail": {"mainEntity": {"@type": "DigitalResource",
+    "hasTitle": [{"@type": "Title", "title": "Nattfjärden"}],
+    "identifiedBy": [{"@type": "ISBN", "value": "9789173710015", "qualifier": ["MP3 format"]}],
+    "summary": [{"@type": "Summary", "label": "Sisteln vattnar över Tuna och isen bäär nerför backen. En roman om syskon och om en sommar som aldrig tog slut, skriven med värme och igenkänning, där havet sluter sig om de som vågar stanna kvar. Helhetsbetyg: 5/x[WeDoBooks]"}]},
+   "@id": "http://libris.kb.se/bib/f1akebf3nwnj9052"},
+  "tag": {"mainEntity": {"@type": "DigitalResource",
+    "hasTitle": [{"@type": "Title", "title": "Nattfjärden"}],
+    "identifiedBy": [{"@type": "ISBN", "value": "9789173710015", "qualifier": ["MP3 format"]}],
+    "summary": [{"@type": "Summary", "label": "Efter branden fanns bara tystnaden kvar i byn. Två systrar tvingas återvända till barndomshemmet och alla de outrättade orden som väntat i tre decennier vid vattnet.[Bokinfo]"}]},
+   "@id": "http://libris.kb.se/bib/f1akebf3nwnj9053"}
+ }}

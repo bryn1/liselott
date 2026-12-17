@@ -1,0 +1,16 @@
+{"note": "MC 13529 (M13 W2) — PLAN-M13 §3 L6 plant set, materialized from the gate's own checker corpus (.audits/202612161330-baktext-m13/.tmp-plan3/plan3_lang_check.py, plant texts VERBATIM) per gate watch-item W-2 (CYCLES.md cycle 3). The four English plants + the N-3 mixed-text plant must all REFUSE under the REV-3 bound hard>=2 AND en<=hard-2 AND hard>=3*en; P-mixed-text is THE flip plant (REV 2 ACCEPTed it, REV 3 refuses: 3*2=6>4). known_limit_refuse = §7's sanctioned zero/near-zero-HARD_SV Swedish refusals (verdict 'language', renders NOTHING — ruling 3, stated so no one files it as a bug). The accept case is the non-vacuity control: the gate must not refuse Swedish wholesale. All texts synthetic/invented or gate-authored — no publisher copy.",
+ "refuse": [
+  {"name": "P-for-heavy", "text": "A story told for the children, for the parents, for anyone who remembers."},
+  {"name": "P-first-person-I", "text": "I remembered the summer I swore I would leave. I kept the letter for years, and the sea still called my name."},
+  {"name": "P-lighthouse", "text": "The lighthouse keeper guarded the remote island through a long and bitter winter, and no ship was ever turned away."},
+  {"name": "P-den-fox", "text": "The fox den lay under the roots, and the keeper never spoke of it again."},
+  {"name": "P-mixed-text", "text": "\"Hon älskade honom, och sedan var hon borta\" — the story of a marriage, told in letters and in silence."},
+  {"name": "P-mixed-text-2", "text": "Stockholm, och sedan tystnaden. The novel follows a translator who leaves the city for a island off the coast, \"det finns inget kvar\", and starts again."}
+ ],
+ "known_limit_refuse": [
+  {"name": "zeroHARD-A3", "text": "En vinter i fjällvind. Snö, is, och en längtan efter hem. Syskon, svek, en gammal stuga vid sjön. Vem vågar öppna dörren igen?"},
+  {"name": "zeroHARD-A4", "text": "En vinter i fjällvind. Snö, is, längtan efter hem. Syskon. Svek. En gammal stuga vid sjön. Vem vågar öppna dörren, och börja om?"}
+ ],
+ "accept": [
+  {"name": "synthetic-control", "text": "Hon ville lämna stan och allt vad den hetade, men redan första morgonen förstod hon att skogen skulle behålla henne. De hade lovat varandra att aldrig glömma, och mellan träden fanns bara tystnad och hennes eget andetag."}
+ ]}

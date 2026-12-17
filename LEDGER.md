@@ -1931,3 +1931,72 @@ postdating a line make that line STALE — de-stale before quoting it.
   sweep names the two real strings and lands in W8 (§7 N-10). Suite
   842 passed + 1 skipped (base 828+1, +14 legs; .tmp/W1-green-full.txt).
   NOTHING pushed.
+- **MC 13529 (M13 W2) BAKTEXTEN runner — the wave that never calls live
+  (PLAN-M13 REV 3 §3/§5/§8/§9).** FIVE sources: `scripts/baktext_pass.py`
+  (scope = L1 VERBATIM — the missing-field set read fresh, never a row
+  count, never an OFFSET; the L1 status map — 404/410 terminal `notfound`,
+  429/5xx/timeout/checkpoint-200 `wall1`→`wall3`, a walled host is
+  BLOCKLISTED for the wave (the cover_pass blocked-key posture: no retry,
+  no proxy, no UA rotation), ≥1.2 s pacing per host (L10), 60-min budget +
+  `--limit` leave the rest UNMARKED `unattempted`; `--offline` runs the
+  WHOLE pipeline against a scratch copy, `writes=0`, and never builds a
+  live client; the `requests` import is LAZY — /usr/bin/python3 is the
+  runner runtime, the repo .venv has none and requirements*.txt never
+  grows one), `baktext_lanes.py` (L2 exact-keyed URLs from the row's own
+  isbn13; L3 identity is the NODE FIELD of the node carrying the
+  description — a workExample subtree stands in ONLY when it carries both,
+  a page-wide bytes-scan never binds; the libris arm selects the xsearch
+  hit whose OWN isbn matches — never the top hit — and refuses `no-hit`/
+  `ambiguous` on 0/many; the record must ECHO via identifiedBy@type ISBN;
+  L9 fetches ONCE per isbn yet every row re-runs its OWN L4/L5 gates —
+  the shared-isbn twin with a contradicting format gets its own terminal
+  refusal, P18), `baktext_laws.py` (pure gates: L6 fold-INDEPENDENT
+  casefold tokens, ACCEPT ⟺ hard≥2 ∧ en≤hard−2 ∧ hard≥3·en — the N-3
+  bound that refuses the mixed-text flip; L8 strips a leading quote+glued
+  citation as ONE unit, a quote-OPTIONAL trailing signature, `[Bokinfo]`/
+  `[WeDoBooks]` anywhere, mid-text citations refuse `btj-unstrippable`;
+  L7 caps 80–5000 AFTER cleanup, empty-after-strip never stores, the byte
+  ceiling is the IMPORTED enrich_http.MAX_FETCH; `token_merge` is REPLACE
+  — the REV-2 TRIM-append is DEAD law), `baktext_apply.py` (§5: in-guest
+  backup + integrity FIRST, ONE transaction, per-row mark-then-guarded-
+  store BOTH keyed `id + isbn13 + baktext IS NULL` — never `updated`/
+  `book_key` (F-6/R7: a title edit mid-window never aborts a wave), any
+  mismatch aborts ALL, read-back asserts run INSIDE the transaction BEFORE
+  commit (gate F-2: a poisoned `ok` row — null/whitespace text — rolls the
+  whole wave back, mark included, the db byte-unchanged; the fresh mode=ro
+  pass after commit audits again and names LandedDrift, never a rollback
+  lie),
+  `baktext_ship.sh` (payload = baked LANE/PACK/DB_PATH/LAWS_SRC PYTHON
+  literals above the apply body — repr, never json.dumps whose `null`
+  NameError-ed the guest (gate F-1a); LAWS_SRC = baktext_laws.py's anchored
+  §5 section via apply_laws_source, ONE source, payload self-contained in
+  the stdlib-only guest (gate F-1b); base64 over the `qm guest exec 106` data lane — W2 only PRINTS it
+  `--dry`; 192.168.5.22 appears as text only, NOTHING executed remotely in
+  W2). SEVEN fixtures sealed in tests/fixtures: btj-plants.json VERBATIM
+  from the audit dir; the raw probe captures are NOT committable (real
+  diary titles/isbns through the exposure gate + L13 keeps publisher copy
+  out of git history), so their RED-capable decision shapes ride as
+  house-shape synthetic stand-ins (libris-xsearch-*, nextory-payload-
+  negative, libris_record_baktext_residues) and the captures' L8 numbers
+  (873→705 / 1043→990 / 1104→1095) stay W5's LIVE DoD row;
+  language-plants.json materializes watch-item W-2 (gate corpus VERBATIM
+  incl. the zeroHARD known-limit pair, ruling 3 sanctioned). TESTS:
+  tests/test_baktext_harvest.py + tests/test_baktext_ship.py NEW — the 27
+  §3-named legs exact, a
+  transport spy + a booby-trapped live-client factory prove ZERO live
+  calls; pins the N-3 flip itself (P-mixed-text hard=4 en=2 → refuse).
+  FIX cycle (gate DA-verdict-w2 FIX): tests/test_baktext_ship.py EXECUTES
+  the extracted --dry payload against a scratch sqlite in the GUEST shape
+  (plain python3, -I -S: stdlib-only, cwd outside the repo) — lands the
+  pack for real (receipt + tokens + backup FIRST), and a poisoned pack
+  leaves the db byte-unchanged incl. the mark; a drift leg proves the
+  baked LAWS_SRC section IS the repo's grammar; harvest gains the
+  poisoned-row, protected-out-dir and checkpoint-case legs. Plants
+  P4,P5,P6,P7,P9,P10,P11(writer-half),P12,P13,P14,P15,P16,P17,P18
+  each went RED on their named legs and restored byte-verified
+  (.audits/202612161330-baktext-m13/.tmp/W2-red-p*.txt; fix-cycle plants:
+  W2-red-fixcycle.txt + W2-red-shipexec.txt — both payload plants RED the
+  EXEC legs). The six sealed
+  pins + PIN_BOK_2_TEXT + app.css are DIFF-ZERO here (no tracked file
+  touched but LEDGER.md). Suite 875 passed + 1 skipped (base 842+1, +33
+  legs; .tmp/W2-green-full.txt). NOTHING pushed.

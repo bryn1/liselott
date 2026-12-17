@@ -1,0 +1,18 @@
+{"note": "REV-3 8 unit fixtures for L8 branches no capture exercises. Loaded by tests/test_baktext_harvest.py (W2) and the W5 BTJ leg. Texts are SYNTHETIC Swedish (no harvested publisher copy). expect_verdict null = must survive L8.",
+ "cases": [
+  {"name": "btj-midtext-refuse",
+   "text": "Ett ungt par flyr till skärgården där vintern tvingar fram sanningar om deras egna val. \"Underbart träffsäker.\"BTJ-häftet nr 4, 2021 Men havet och kylan gör dem inte snällare, bara ärligare mot varandra och mot sig själva varje dag.",
+   "expect_verdict": "btj-unstrippable"},
+  {"name": "quoteless-signature-after-citation",
+   "text": "\"Citat.\"BTJ-häftet nr 1, 2020 Helhetsbetyg: 5/x[WeDoBooks]",
+   "expect_verdict": null, "expect_l7": "empty-after-cleanup"},
+  {"name": "dialogue-lead-survives",
+   "text": "\"Jag älskar dig inte längre,\" sa hon, och sedan var det över för hela familjen. Ingen kom tillbaka till ön den sommaren, och orden mellan dem försvann aldrig.",
+   "expect_verdict": null, "expect_l7": "store", "expect_startswith": "\"Jag"},
+  {"name": "title-lead-survives",
+   "text": "\"Allt förändrades den dagen\" inledde en era av tystnad i släkten, skriver hon i denna roman om arv, svek och frågor som ingen i familjen vågade ställa.",
+   "expect_verdict": null, "expect_l7": "store", "expect_startswith": "\"Allt"},
+  {"name": "quoteless-trailing-signature-strips",
+   "text": "Efter branden fanns bara tystnaden kvar i byn. Två systrar tvingas återvända till barndomshemmet och alla de outrättade orden som väntat i trettio år. Helhetsbetyg: 4/x, BTJ-Häftet[WeDoBooks]",
+   "expect_verdict": null, "expect_l7": "store", "expect_no": ["Helhetsbetyg", "WeDoBooks"]}
+ ]}

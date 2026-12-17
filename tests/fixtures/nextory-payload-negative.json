@@ -1,0 +1,10 @@
+[{"@context": "https://schema.org", "@graph": [
+ {"@type": "Book", "name": "Nattfjärden", "description": "Efter många år vände hon hem till sjön. Kvar fanns stugan, systern och allt de aldrig sagt om varandra. Vattnet minns allt, och vintern samlar dem igen vid samma bord.", "inLanguage": "sv", "workExample": [
+   {"@type": "Audiobook", "name": "Nattfjärden (inläst)", "isbn": "9789173710015", "url": "https://stream.example-ljud.se/9789173710015"},
+   {"@type": "Book", "name": "Nattfjärden : roman", "isbn": "9789173710022", "url": "https://www.example-book.se/bok/9789173710022"}
+ ]},
+ {"@type": "BreadcrumbList", "itemListElement": [
+   {"@type": "ListItem", "position": 1, "name": "Hem", "item": "https://www.example-book.se/"},
+   {"@type": "ListItem", "position": 2, "name": "Skönlitteratur", "item": "https://www.example-book.se/skon"}
+ ]}
+]}]
