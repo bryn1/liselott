@@ -2000,3 +2000,29 @@ postdating a line make that line STALE — de-stale before quoting it.
   pins + PIN_BOK_2_TEXT + app.css are DIFF-ZERO here (no tracked file
   touched but LEDGER.md). Suite 875 passed + 1 skipped (base 842+1, +33
   legs; .tmp/W2-green-full.txt). NOTHING pushed.
+- **MC 13534 (M13 W4FIX) BAKTEXTEN ship — the REAL path is a real argv,
+  EXECUTED.** The live 2026-12-17 wave died fail-closed: `eval "$CMD"`
+  (baktext_ship.sh:69) re-expanded the guest's $?/$rc HOST-SIDE under
+  set -u ("rc: unbound variable") — the guest never ran, the DB untouched
+  (live-verified: withtext 0, marked 0); --dry printed fine because it
+  never evals — third occurrence of the untested-criterion class, so the
+  fix makes the exec path testable AS IT IS. GUEST_SH is built by printf
+  (single-quoted arg: `rc=$?`/`exit $rc` ride LITERAL, expanded only by
+  /bin/sh inside the guest) and rides to ssh as a real argv array, the
+  guest word pre-quoted FOR THE REMOTE shell (ssh joins argv; qm must see
+  the §5 script as ONE word); a single quote in GUEST_SH exits 3 before
+  anything runs; --dry prints the unchanged human §5 form. NEW
+  tests/test_baktext_ship_exec.py (5 legs) runs ship.sh REAL against a
+  PATH-shim `ssh` (a PATH fixture, NEVER a call to 192.168.5.22): rc 0 +
+  ssh called; the captured argv is root@192.168.5.22 qm guest exec 106
+  --timeout 600 -- /bin/sh -c <ONE quoted word>; round-trip identity
+  dry==real (the same b64 decodes to the SAME sha256, the whole guest
+  script byte-identical to what --dry showed the wave applies); the
+  rc-plumbing arrives literal; the plant — eval form restored into a
+  fixture copy — REDS the 4 exec legs in-suite AND externally
+  (.audits/202612161330-baktext-m13/.tmp/W4-red-eval.txt: line 91
+  `rc: unbound variable`, ssh never called, VERIFY_EXIT=1). Suite 880
+  passed + 1 skipped (base 875+1, +5 legs; .tmp/W4-green-full.txt). The
+  six sealed pins + PIN_BOK_2_TEXT + app.css are DIFF-ZERO here (tracked
+  diff: scripts/baktext_ship.sh, the new test file, LEDGER.md).
+  NOTHING pushed.

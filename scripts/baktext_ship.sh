@@ -55,7 +55,7 @@ PY
 B64="$(printf %s "$PAYLOAD" | base64 -w0)"
 
 # The §5 command, verbatim shape (raw OUT/ERR arrive as JSON strings,
-# latin-1 — re-encode centrally, kb 667e3137).
+# latin-1 — re-encode centrally, kb 667e3137). --dry prints THIS human form.
 CMD="ssh root@192.168.5.22 \"qm guest exec 106 --timeout 600 -- "
 CMD+="/bin/sh -c 'printf %s ${B64} | base64 -d > /tmp/baktext_apply.py; "
 CMD+="chmod 644 /tmp/baktext_apply.py; sudo -u appsvc env -i "
@@ -63,8 +63,30 @@ CMD+="HOME=/var/lib/vm106-app-liselott PATH=/usr/bin:/bin SHELL=/bin/sh "
 CMD+="/var/lib/vm106-venvs/liselott/bin/python3 /tmp/baktext_apply.py; "
 CMD+="rc=\$?; rm -f /tmp/baktext_apply.py; exit \$rc'\""
 
+# W4FIX (MC 13534): the REAL path never evals. `eval "$CMD"` re-expanded the
+# guest's \$?/\$rc HOST-SIDE under set -u ("rc: unbound variable", was :69)
+# and died before ssh — the guest never ran; --dry printed fine because it
+# never evals. The guest script is instead built by printf, where $?/$rc are
+# LITERALS (single-quoted arg, printf %s — expanded only by /bin/sh inside
+# the guest), and rides to ssh as a real argv array: no host shell ever
+# parses it. The guest word is pre-quoted FOR THE REMOTE shell — ssh joins
+# its argv and qm on the proxmox host must receive the script as ONE word,
+# byte-identical to the §5 single-quoted form. That needs a quote-free
+# script (b64 + fixed paths + literal $?/$rc); enforced before anything runs.
+GUEST_SH="$(printf '%s; %s; %s; %s' \
+    "printf %s ${B64} | base64 -d > /tmp/baktext_apply.py" \
+    "chmod 644 /tmp/baktext_apply.py" \
+    "sudo -u appsvc env -i HOME=/var/lib/vm106-app-liselott PATH=/usr/bin:/bin SHELL=/bin/sh /var/lib/vm106-venvs/liselott/bin/python3 /tmp/baktext_apply.py" \
+    'rc=$?; rm -f /tmp/baktext_apply.py; exit $rc')"
+case "$GUEST_SH" in
+    *"'"*) printf 'baktext_ship: guest script holds a single quote\n' >&2
+           exit 3 ;;
+esac
+SSH_ARGV=(ssh root@192.168.5.22 qm guest exec 106 --timeout 600 --
+          /bin/sh -c "'$GUEST_SH'")
+
 if [[ "$DRY" == 1 ]]; then
     printf '%s\n' "$CMD"
 else
-    eval "$CMD"
+    "${SSH_ARGV[@]}"
 fi
